@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Partial Form with Pre-filled Fields and Missing Fields</title>
+</head>
+<body>
+<div class="catalog-form-partial">
+  <h1>Partial Catalog Form</h1>
+  <form id="partialForm">
+    <!-- GST already filled -->
+    <div class="form-group">
+      <label for="gst">GST</label>
+      <select id="gst" name="gst">
+        <option value="">Select</option>
+        <option value="5" selected>5%</option>
+        <option value="12">12%</option>
+      </select>
+    </div>
+
+    <!-- Net Weight already filled -->
+    <div class="form-group">
+      <label for="netWeight">Net Weight</label>
+      <input type="number" id="netWeight" value="250" />
+    </div>
+
+    <!-- HSN Code empty -->
+    <div class="form-group">
+      <label for="hsnCode">HSN Code</label>
+      <input type="text" id="hsnCode" value="" />
+    </div>
+
+    <!-- Country of origin empty -->
+    <div class="form-group">
+      <label for="countryOfOrigin">Country of Origin</label>
+      <select id="countryOfOrigin">
+        <option value="">Select</option>
+        <option value="India">India</option>
+      </select>
+    </div>
+
+    <!-- Notice: Length, Neck, Pattern, Sleeve Length, Fit/Shape are completely MISSING from this form -->
+  </form>
+
+  <!-- Table with dynamically inserted row test -->
+  <table id="dynamicSizeTable">
+    <thead>
+      <tr><th>Size</th><th>Inventory</th><th>Kids Weight (In Kgs)</th></tr>
+    </thead>
+    <tbody id="sizeTableBody">
+      <tr>
+        <td>S</td>
+        <td><input type="number" aria-label="Inventory" value="10" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs)" value="0.2" /></td>
+      </tr>
+    </tbody>
+  </table>
+  <button type="button" id="btnAddRow" onclick="addDynamicRow()">Add Size Row</button>
+
+  <script>
+    function addDynamicRow() {
+      const tbody = document.getElementById('sizeTableBody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>M</td>
+        <td><input type="number" aria-label="Inventory" value="" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs)" value="" /></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  </script>
+</div>
+</body>
+</html>

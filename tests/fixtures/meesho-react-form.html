@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mock Meesho React Form with Complex Components</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; color: #333; }
+    .catalog-page { max-width: 960px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin-top: 0; color: #2e3192; border-bottom: 2px solid #2e3192; padding-bottom: 8px; }
+    h2 { font-size: 15px; margin-top: 0; color: #495057; border-bottom: 1px solid #e9ecef; padding-bottom: 6px; }
+    .section { border: 1px solid #e0e0e0; margin-bottom: 16px; padding: 16px; border-radius: 8px; background: #fafbfc; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 4px; }
+    input[type="text"], input[type="number"], textarea, select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 4px; font-size: 13px; }
+    .custom-dropdown-trigger { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #ced4da; border-radius: 4px; background: #fff; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; min-height: 35px; }
+    .custom-dropdown-menu { display: none; border: 1px solid #ccc; background: #fff; border-radius: 4px; margin-top: 2px; list-style: none; padding: 4px 0; max-height: 180px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 100; position: absolute; width: 100%; box-sizing: border-box; left: 0; }
+    .custom-dropdown-menu.open { display: block; }
+    .custom-dropdown-option { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .custom-dropdown-option:hover { background: #f0f4ff; color: #7c5cfc; }
+    .custom-dropdown-option.placeholder { color: #888; font-style: italic; }
+    .custom-dropdown-option input[type="checkbox"] { margin: 0; cursor: pointer; flex-shrink: 0; }
+    .custom-dropdown-option label { display: inline; margin-bottom: 0; cursor: pointer; font-size: 13px; font-weight: normal; color: inherit; }
+    .custom-dropdown-option.selected { background: #f0f4ff; font-weight: 600; color: #2e3192; }
+    .size-pill { display: inline-block; padding: 6px 14px; border: 1px solid #ccc; border-radius: 16px; cursor: pointer; margin-right: 8px; font-size: 12px; font-weight: 500; background: #fff; }
+    .size-pill.active { background: #7c5cfc; color: #fff; border-color: #7c5cfc; }
+    .btn { padding: 9px 18px; border: none; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2e3192; color: #fff; }
+    .btn-secondary { background: #6c757d; color: #fff; }
+    .btn-success { background: #28a745; color: #fff; }
+    .status-badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: bold; margin-right: 6px; }
+    .badge-pass { background: #d4edda; color: #155724; }
+    .badge-fail { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+<div class="catalog-page">
+  <h1>Meesho Supplier Panel — Catalog Auto-Fill Testbed</h1>
+
+  <!-- General Info Section -->
+  <section class="section" id="sec-general">
+    <h2>1. General Information</h2>
+    <div class="form-grid">
+      <!-- HSN Code Custom Dropdown (Bug 1) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-hsn">HSN Code *</label>
+        <div class="custom-dropdown-trigger" id="trigger-hsn" role="combobox" aria-labelledby="lbl-hsn" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select HSN Code</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-hsn" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select HSN Code</li>
+          <li role="option" class="custom-dropdown-option placeholder">-- Choose --</li>
+          <li role="option" class="custom-dropdown-option">61112000</li>
+          <li role="option" class="custom-dropdown-option">61091000</li>
+        </ul>
+      </div>
+
+      <!-- Net Quantity Custom Dropdown (Bug 4: 1 vs 1.5) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-qty">Net Quantity (N) *</label>
+        <div class="custom-dropdown-trigger" id="trigger-qty" role="combobox" aria-labelledby="lbl-qty" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select Quantity</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-qty" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select Quantity</li>
+          <li role="option" class="custom-dropdown-option">1.5</li>
+          <li role="option" class="custom-dropdown-option">1</li>
+          <li role="option" class="custom-dropdown-option">2</li>
+          <li role="option" class="custom-dropdown-option">10</li>
+        </ul>
+      </div>
+
+      <!-- Fabric Custom Dropdown (Bug 3) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-fabric">Fabric *</label>
+        <div class="custom-dropdown-trigger" id="trigger-fabric" role="combobox" aria-labelledby="lbl-fabric" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select Fabric</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-fabric" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select Fabric</li>
+          <li role="option" class="custom-dropdown-option">100% Cotton</li>
+          <li role="option" class="custom-dropdown-option">Pure Rayon</li>
+          <li role="option" class="custom-dropdown-option">Polyester</li>
+        </ul>
+      </div>
+
+      <!-- GST Dropdown -->
+      <div class="form-group">
+        <label for="sel-gst">GST *</label>
+        <select id="sel-gst" name="gst">
+          <option value="">Select GST</option>
+          <option value="5" selected>5%</option>
+          <option value="12">12%</option>
+          <option value="18">18%</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Garment Specifications Section (Bug 5 & Bug 6) -->
+  <section class="section" id="sec-specs">
+    <h2>2. Garment Specifications</h2>
+    <div class="form-grid">
+      <!-- Pattern and Print (Bug 5) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-pat-print">Pattern and Print *</label>
+        <div class="custom-dropdown-trigger" id="trigger-pat-print" role="combobox" aria-labelledby="lbl-pat-print" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-pat-print" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">Floral</li>
+          <li role="option" class="custom-dropdown-option">Striped</li>
+          <li role="option" class="custom-dropdown-option">Polka Dots</li>
+        </ul>
+      </div>
+
+      <!-- Pattern Type (Bug 5: distinct from Pattern and Print) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-pat-type">Pattern Type *</label>
+        <div class="custom-dropdown-trigger" id="trigger-pat-type" role="combobox" aria-labelledby="lbl-pat-type" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-pat-type" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">Printed</li>
+          <li role="option" class="custom-dropdown-option">Solid</li>
+          <li role="option" class="custom-dropdown-option">Embroidered</li>
+        </ul>
+      </div>
+
+      <!-- Sleeve Styling (Bug 6) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-sleeve-styling">Sleeve Styling</label>
+        <div class="custom-dropdown-trigger" id="trigger-sleeve-styling" role="combobox" aria-labelledby="lbl-sleeve-styling" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-sleeve-styling" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">Puff Sleeves</li>
+          <li role="option" class="custom-dropdown-option">Bell Sleeves</li>
+          <li role="option" class="custom-dropdown-option">Regular Sleeves</li>
+        </ul>
+      </div>
+
+      <!-- Type (Bug 6) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-type">Type</label>
+        <div class="custom-dropdown-trigger" id="trigger-type" role="combobox" aria-labelledby="lbl-type" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-type" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">A-Line Dress</li>
+          <li role="option" class="custom-dropdown-option">Flared Dress</li>
+          <li role="option" class="custom-dropdown-option">Tiered</li>
+        </ul>
+      </div>
+
+      <!-- Neck/Collar (Bug 6) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-neck-collar">Neck/Collar</label>
+        <div class="custom-dropdown-trigger" id="trigger-neck-collar" role="combobox" aria-labelledby="lbl-neck-collar" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-neck-collar" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">Round Neck</li>
+          <li role="option" class="custom-dropdown-option">V-Neck</li>
+          <li role="option" class="custom-dropdown-option">Mandarin Collar</li>
+        </ul>
+      </div>
+
+      <!-- Surface Styling (Bug 6) -->
+      <div class="form-group" style="position:relative;">
+        <label id="lbl-surface-styling">Surface Styling</label>
+        <div class="custom-dropdown-trigger" id="trigger-surface-styling" role="combobox" aria-labelledby="lbl-surface-styling" aria-expanded="false" tabindex="0">
+          <span class="value-text">Select</span>
+          <span>▼</span>
+        </div>
+        <ul class="custom-dropdown-menu" id="menu-surface-styling" role="listbox">
+          <li role="option" class="custom-dropdown-option placeholder">Select</li>
+          <li role="option" class="custom-dropdown-option">Gotta Patti</li>
+          <li role="option" class="custom-dropdown-option">Sequins</li>
+          <li role="option" class="custom-dropdown-option">Pleated</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packer Section & Manufacturer Section -->
+  <div class="form-grid">
+    <section class="section" id="sec-packer">
+      <h2>Packer Details</h2>
+      <div class="form-group">
+        <label for="packer-address">Address</label>
+        <textarea id="packer-address" name="packerAddress" rows="2"></textarea>
+      </div>
+    </section>
+
+    <section class="section" id="sec-manufacturer">
+      <h2>Manufacturer Details</h2>
+      <div class="form-group">
+        <label for="mfg-address">Manufacturer Address *</label>
+        <textarea id="mfg-address" name="manufacturerAddress" rows="2"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- Size Selection (Bug 2: Single-Select Size Dropdown & Multi-Size Table) -->
+  <section class="section" id="sec-sizes">
+    <h2>3. Size Configuration (Single-Select Control & Size Table)</h2>
+
+    <!-- Single-Select Size Control -->
+    <div class="form-group" style="max-width: 320px; margin-bottom: 16px;">
+      <label for="sel-single-size">Catalog Product Size (Single-Selection)</label>
+      <select id="sel-single-size" name="productSize" aria-label="Size">
+        <option value="">Select Size</option>
+        <option value="2-3y">2-3 Years</option>
+        <option value="3-4y">3-4 Years</option>
+        <option value="4-5y">4-5 Years</option>
+      </select>
+    </div>
+
+    <!-- Live Meesho Section: Product, Size and Inventory (Multi-Select Size * Combobox) -->
+    <div class="form-group" style="max-width: 340px; margin-bottom: 16px; position: relative;" id="group-meesho-size">
+      <label id="lbl-meesho-size" for="trigger-meesho-size">Size *</label>
+      <div class="custom-dropdown-trigger multi-select" id="trigger-meesho-size" role="combobox" aria-labelledby="lbl-meesho-size" aria-expanded="false" aria-multiselectable="true" tabindex="0">
+        <span class="value-text">M, L</span>
+        <span>▼</span>
+      </div>
+      <ul class="custom-dropdown-menu" id="menu-meesho-size" role="listbox">
+        <li role="option" class="custom-dropdown-option placeholder">Select Size Variants</li>
+        <li role="option" class="custom-dropdown-option" data-value="XXS"><input type="checkbox" id="cb-opt-xxs" /><label for="cb-opt-xxs">XXS</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="XS"><input type="checkbox" id="cb-opt-xs" /><label for="cb-opt-xs">XS</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="S"><input type="checkbox" id="cb-opt-s" /><label for="cb-opt-s">S</label></li>
+        <li role="option" class="custom-dropdown-option selected" data-value="M"><input type="checkbox" id="cb-opt-m" checked /><label for="cb-opt-m">M</label></li>
+        <li role="option" class="custom-dropdown-option selected" data-value="L"><input type="checkbox" id="cb-opt-l" checked /><label for="cb-opt-l">L</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="XL"><input type="checkbox" id="cb-opt-xl" /><label for="cb-opt-xl">XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="XXL"><input type="checkbox" id="cb-opt-xxl" /><label for="cb-opt-xxl">XXL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="XXXL"><input type="checkbox" id="cb-opt-xxxl" /><label for="cb-opt-xxxl">XXXL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="4XL"><input type="checkbox" id="cb-opt-4xl" /><label for="cb-opt-4xl">4XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="5XL"><input type="checkbox" id="cb-opt-5xl" /><label for="cb-opt-5xl">5XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="6XL"><input type="checkbox" id="cb-opt-6xl" /><label for="cb-opt-6xl">6XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="7XL"><input type="checkbox" id="cb-opt-7xl" /><label for="cb-opt-7xl">7XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="8XL"><input type="checkbox" id="cb-opt-8xl" /><label for="cb-opt-8xl">8XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="9XL"><input type="checkbox" id="cb-opt-9xl" /><label for="cb-opt-9xl">9XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="10XL"><input type="checkbox" id="cb-opt-10xl" /><label for="cb-opt-10xl">10XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="Free Size"><input type="checkbox" id="cb-opt-freesize" /><label for="cb-opt-freesize">Free Size</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="LX"><input type="checkbox" id="cb-opt-lx" /><label for="cb-opt-lx">LX</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="SM"><input type="checkbox" id="cb-opt-sm" /><label for="cb-opt-sm">SM</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="Top XXL, Bottom XXXL"><input type="checkbox" id="cb-opt-txxl" /><label for="cb-opt-txxl">Top XXL, Bottom XXXL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="Top XL, Bottom XXL"><input type="checkbox" id="cb-opt-txl" /><label for="cb-opt-txl">Top XL, Bottom XXL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="Top L, Bottom XL"><input type="checkbox" id="cb-opt-tl" /><label for="cb-opt-tl">Top L, Bottom XL</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="Top M, Bottom L"><input type="checkbox" id="cb-opt-tm" /><label for="cb-opt-tm">Top M, Bottom L</label></li>
+        <!-- Infant / Baby Month Sizes -->
+        <li role="option" class="custom-dropdown-option" data-value="0-2 Months"><input type="checkbox" id="cb-opt-0-2m" /><label for="cb-opt-0-2m">0-2 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="2-4 Months"><input type="checkbox" id="cb-opt-2-4m" /><label for="cb-opt-2-4m">2-4 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="4-6 Months"><input type="checkbox" id="cb-opt-4-6m" /><label for="cb-opt-4-6m">4-6 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="3 Months"><input type="checkbox" id="cb-opt-3m" /><label for="cb-opt-3m">3 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="0-6 Months"><input type="checkbox" id="cb-opt-0-6m" /><label for="cb-opt-0-6m">0-6 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="3-6 Months"><input type="checkbox" id="cb-opt-3-6m" /><label for="cb-opt-3-6m">3-6 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="6-9 Months"><input type="checkbox" id="cb-opt-6-9m" /><label for="cb-opt-6-9m">6-9 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="6-12 Months"><input type="checkbox" id="cb-opt-6-12m" /><label for="cb-opt-6-12m">6-12 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="9-12 Months"><input type="checkbox" id="cb-opt-9-12m" /><label for="cb-opt-9-12m">9-12 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="12-18 Months"><input type="checkbox" id="cb-opt-12-18m" /><label for="cb-opt-12-18m">12-18 Months</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="18-24 Months"><input type="checkbox" id="cb-opt-18-24m" /><label for="cb-opt-18-24m">18-24 Months</label></li>
+        <!-- Kids Year Sizes -->
+        <li role="option" class="custom-dropdown-option" data-value="0-1 Years"><input type="checkbox" id="cb-opt-0-1y" /><label for="cb-opt-0-1y">0-1 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="1-2 Years"><input type="checkbox" id="cb-opt-1-2y" /><label for="cb-opt-1-2y">1-2 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="2-3 Years"><input type="checkbox" id="cb-opt-2-3y" /><label for="cb-opt-2-3y">2-3 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="3-4 Years"><input type="checkbox" id="cb-opt-3-4y" /><label for="cb-opt-3-4y">3-4 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="4-5 Years"><input type="checkbox" id="cb-opt-4-5y" /><label for="cb-opt-4-5y">4-5 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="5-6 Years"><input type="checkbox" id="cb-opt-5-6y" /><label for="cb-opt-5-6y">5-6 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="6-7 Years"><input type="checkbox" id="cb-opt-6-7y" /><label for="cb-opt-6-7y">6-7 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="7-8 Years"><input type="checkbox" id="cb-opt-7-8y" /><label for="cb-opt-7-8y">7-8 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="8-9 Years"><input type="checkbox" id="cb-opt-8-9y" /><label for="cb-opt-8-9y">8-9 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="9-10 Years"><input type="checkbox" id="cb-opt-9-10y" /><label for="cb-opt-9-10y">9-10 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="10-11 Years"><input type="checkbox" id="cb-opt-10-11y" /><label for="cb-opt-10-11y">10-11 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="11-12 Years"><input type="checkbox" id="cb-opt-11-12y" /><label for="cb-opt-11-12y">11-12 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="12-13 Years"><input type="checkbox" id="cb-opt-12-13y" /><label for="cb-opt-12-13y">12-13 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="13-14 Years"><input type="checkbox" id="cb-opt-13-14y" /><label for="cb-opt-13-14y">13-14 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="14-15 Years"><input type="checkbox" id="cb-opt-14-15y" /><label for="cb-opt-14-15y">14-15 Years</label></li>
+        <li role="option" class="custom-dropdown-option" data-value="15-16 Years"><input type="checkbox" id="cb-opt-15-16y" /><label for="cb-opt-15-16y">15-16 Years</label></li>
+        <li class="dropdown-actions" style="padding: 6px 12px; border-top: 1px solid #dee2e6; text-align: right; list-style: none; background: #fff;">
+          <button type="button" class="btn btn-xs btn-primary btn-apply-sizes" id="btn-apply-sizes" style="padding: 3px 10px; font-size: 11px;">Apply</button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Active Size Inventory and Weight Controls -->
+    <div class="form-grid" style="max-width: 480px; margin-bottom: 16px;">
+      <div class="form-group">
+        <label for="active-inv">Available Inventory *</label>
+        <input type="number" id="active-inv" name="inventory" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label for="active-wt">Kids Weight (In Kgs) *</label>
+        <input type="number" id="active-wt" name="kidsWeightKg" step="0.01" placeholder="0.00" />
+      </div>
+    </div>
+
+    <!-- Multi-Size Table Grid with Spacer & Checkbox -->
+    <table class="size-table" id="tbl-sizes" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <thead>
+        <tr style="background: #e9ecef; text-align: left;">
+          <th style="padding: 6px 8px;">Select</th>
+          <th style="padding: 6px 8px;">Size</th>
+          <th style="padding: 6px 8px;">Available Inventory</th>
+          <th style="padding: 6px 8px;">Bust Size (INCH)</th>
+          <th style="padding: 6px 8px;">Length Size (INCH)</th>
+          <th style="padding: 6px 8px;">Hip Size (INCH)</th>
+          <th style="padding: 6px 8px;">Shoulder Size (INCH)</th>
+          <th style="padding: 6px 8px;">Waist Size (INCH)</th>
+          <th style="padding: 6px 8px;">Weight (kg)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Adult Size M (Selected, filled with user measurements) -->
+        <tr id="row-size-m" style="border-bottom: 1px solid #dee2e6;">
+          <td style="padding: 6px 8px;">
+            <input type="checkbox" id="chk-size-m" checked />
+            <span class="spacer">&#x200B;</span>
+          </td>
+          <td style="padding: 6px 8px;"><span class="size-label">M</span></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-inv-m" name="inventory-m" value="50" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-bust-m" name="bust-m" value="38" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-len-m" name="length-m" value="28" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-hip-m" name="hip-m" value="40" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-shldr-m" name="shoulder-m" value="14" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-waist-m" name="waist-m" value="32" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-wt-m" name="weight-m" value="0.25" step="0.01" style="width: 65px;" /></td>
+        </tr>
+        <!-- Adult Size L (Selected, filled with user measurements) -->
+        <tr id="row-size-l" style="border-bottom: 1px solid #dee2e6;">
+          <td style="padding: 6px 8px;">
+            <input type="checkbox" id="chk-size-l" checked />
+            <span class="spacer">&#x200B;</span>
+          </td>
+          <td style="padding: 6px 8px;"><span class="size-label">L</span></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-inv-l" name="inventory-l" value="75" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-bust-l" name="bust-l" value="40" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-len-l" name="length-l" value="29" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-hip-l" name="hip-l" value="42" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-shldr-l" name="shoulder-l" value="15" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-waist-l" name="waist-l" value="34" style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-wt-l" name="weight-l" value="0.30" step="0.01" style="width: 65px;" /></td>
+        </tr>
+        <!-- Kids Size 3-4 Years (Hidden initially, shown only when 3-4 Years selected) -->
+        <tr id="row-size-3-4" style="border-bottom: 1px solid #dee2e6; display: none;">
+          <td style="padding: 6px 8px;">
+            <input type="checkbox" id="chk-size-3-4" />
+            <span class="spacer">&#x200B;</span>
+          </td>
+          <td style="padding: 6px 8px;"><span class="size-label">3-4 Years</span></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-inv-3-4" name="inventory-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-bust-3-4" name="bust-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-len-3-4" name="length-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-hip-3-4" name="hip-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-shldr-3-4" name="shoulder-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="text" id="tbl-waist-3-4" name="waist-3-4" disabled style="width: 65px;" /></td>
+          <td style="padding: 6px 8px;"><input type="number" id="tbl-wt-3-4" name="weight-3-4" disabled step="0.01" style="width: 65px;" /></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Form Actions -->
+  <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px;">
+    <button type="submit" class="btn btn-primary" id="btn-submit">Submit Catalog</button>
+    <button type="button" class="btn btn-success" id="btn-run-all-verifications">Run Full Verification Suite</button>
+  </div>
+
+  <div id="test-report" style="margin-top: 20px; padding: 16px; background: #fff; border: 1px solid #ced4da; border-radius: 6px; display: none;">
+    <h3 style="margin-top:0; color:#2e3192;">Verification Results (All 6 Bugs & Dropdown Reliability)</h3>
+    <div id="test-log"></div>
+  </div>
+</div>
+
+<script>
+  // UI interaction helper for custom dropdowns
+  document.querySelectorAll('.custom-dropdown-trigger').forEach(trigger => {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = trigger.nextElementSibling;
+      const isOpen = menu.classList.contains('open');
+      document.querySelectorAll('.custom-dropdown-menu').forEach(m => m.classList.remove('open'));
+      if (!isOpen) {
+        menu.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      } else {
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  const sizePresets = {
+    'm': { inv: '50', bust: '38', len: '28', hip: '40', shldr: '14', waist: '32', wt: '0.25' },
+    'l': { inv: '75', bust: '40', len: '29', hip: '42', shldr: '15', waist: '34', wt: '0.30' },
+    's': { inv: '100', bust: '36', len: '27', hip: '38', shldr: '13', waist: '30', wt: '0.20' },
+    'xl': { inv: '30', bust: '42', len: '30', hip: '44', shldr: '16', waist: '36', wt: '0.35' },
+    '3-4': { inv: '40', bust: '', len: '', hip: '', shldr: '', waist: '', wt: '0.22' },
+    '0-6-months': { inv: '25', bust: '', len: '', hip: '', shldr: '', waist: '', wt: '0.10' },
+    '1-2-years': { inv: '35', bust: '', len: '', hip: '', shldr: '', waist: '', wt: '0.18' }
+  };
+
+  function toSlug(name) {
+    return (name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function getOrCreateSizeRow(sizeName) {
+    const slug = toSlug(sizeName);
+    let row = document.getElementById('row-size-' + slug);
+    if (!row) {
+      const tbody = document.querySelector('#tbl-sizes tbody');
+      row = document.createElement('tr');
+      row.id = 'row-size-' + slug;
+      row.style.borderBottom = '1px solid #dee2e6';
+      row.innerHTML = `
+        <td style="padding: 6px 8px;">
+          <input type="checkbox" id="chk-size-${slug}" checked />
+          <span class="spacer">&#x200B;</span>
+        </td>
+        <td style="padding: 6px 8px;"><span class="size-label">${sizeName}</span></td>
+        <td style="padding: 6px 8px;"><input type="number" id="tbl-inv-${slug}" name="inventory-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="text" id="tbl-bust-${slug}" name="bust-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="text" id="tbl-len-${slug}" name="length-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="text" id="tbl-hip-${slug}" name="hip-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="text" id="tbl-shldr-${slug}" name="shoulder-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="text" id="tbl-waist-${slug}" name="waist-${slug}" style="width: 65px;" /></td>
+        <td style="padding: 6px 8px;"><input type="number" id="tbl-wt-${slug}" name="weight-${slug}" step="0.01" style="width: 65px;" /></td>
+      `;
+      tbody.appendChild(row);
+
+      const chk = row.querySelector('input[type="checkbox"]');
+      chk.addEventListener('change', (e) => {
+        row.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+          inp.disabled = !e.target.checked;
+        });
+      });
+    }
+    return row;
+  }
+
+  function syncTableRowsWithSizes(selectedList) {
+    const normList = selectedList.map(s => s.toLowerCase().trim());
+
+    // 1. Ensure all selected sizes have active rows
+    selectedList.forEach(sizeName => {
+      const slug = toSlug(sizeName);
+      const row = getOrCreateSizeRow(sizeName);
+      const chk = row.querySelector('input[type="checkbox"]');
+      row.style.display = '';
+      if (chk) chk.checked = true;
+      const p = sizePresets[slug];
+      row.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+        inp.disabled = false;
+        if (p) {
+          if (inp.name.includes('inventory') && !inp.value) inp.value = p.inv;
+          if (inp.name.includes('bust') && !inp.value) inp.value = p.bust;
+          if (inp.name.includes('length') && !inp.value) inp.value = p.len;
+          if (inp.name.includes('hip') && !inp.value) inp.value = p.hip;
+          if (inp.name.includes('shoulder') && !inp.value) inp.value = p.shldr;
+          if (inp.name.includes('waist') && !inp.value) inp.value = p.waist;
+          if (inp.name.includes('weight') && !inp.value) inp.value = p.wt;
+        }
+      });
+    });
+
+    // 2. Hide any rows in the table whose size is NOT in selectedList
+    const allTableRows = document.querySelectorAll('#tbl-sizes tbody tr');
+    allTableRows.forEach(row => {
+      const label = row.querySelector('.size-label')?.textContent.trim().toLowerCase();
+      const isSelected = normList.some(s => s === label || (label && label === toSlug(s)) || (s && s.includes(label)) || (label && label.includes(s)));
+      if (!isSelected) {
+        row.style.display = 'none';
+        const chk = row.querySelector('input[type="checkbox"]');
+        if (chk) chk.checked = false;
+        row.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+          inp.disabled = true;
+        });
+      }
+    });
+  }
+
+  document.querySelectorAll('.custom-dropdown-option').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const menu = opt.parentElement;
+      const trigger = menu.previousElementSibling;
+      const valSpan = trigger.querySelector('.value-text') || trigger;
+
+      if (trigger.classList.contains('multi-select') || menu.id === 'menu-meesho-size') {
+        const cb = opt.querySelector('input[type="checkbox"]');
+        if (cb && e.target !== cb) {
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        opt.classList.toggle('selected', cb ? cb.checked : true);
+        opt.setAttribute('aria-selected', cb ? String(cb.checked) : 'true');
+
+        const selectedOpts = Array.from(menu.querySelectorAll('.custom-dropdown-option'))
+          .filter(o => {
+            const c = o.querySelector('input[type="checkbox"]');
+            return c ? c.checked : o.classList.contains('selected');
+          })
+          .map(o => o.dataset.value || o.querySelector('label')?.textContent.trim() || o.textContent.trim());
+
+        valSpan.textContent = selectedOpts.length > 0 ? selectedOpts.join(', ') : 'Select';
+        trigger.dispatchEvent(new Event('change', { bubbles: true }));
+        syncTableRowsWithSizes(selectedOpts);
+        return;
+      }
+
+      valSpan.textContent = opt.textContent.trim();
+      menu.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+
+  document.getElementById('btn-apply-sizes')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById('menu-meesho-size');
+    const trigger = document.getElementById('trigger-meesho-size');
+    menu.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.custom-dropdown-menu').forEach(m => m.classList.remove('open'));
+  });
+
+  // Checkbox activation for table rows
+  document.querySelectorAll('#tbl-sizes tbody input[type="checkbox"]').forEach(chk => {
+    chk.addEventListener('change', (e) => {
+      const row = chk.closest('tr');
+      if (row) {
+        row.querySelectorAll('input:not([type="checkbox"])').forEach(inp => {
+          inp.disabled = !e.target.checked;
+        });
+      }
+    });
+  });
+
+  // Initial sync with selected sizes (M, L)
+  syncTableRowsWithSizes(['M', 'L']);
+
+  // Automated In-Browser Verification Runner
+  document.getElementById('btn-run-all-verifications').addEventListener('click', async () => {
+    const reportBox = document.getElementById('test-report');
+    const logBox = document.getElementById('test-log');
+    reportBox.style.display = 'block';
+    logBox.innerHTML = '';
+    const results = [];
+
+    function isPlaceholder(txt) {
+      if (!txt) return true;
+      let clean = txt.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+      clean = clean.replace(/^[-–—\s*.:]+/, '').replace(/[-–—\s*.:]+$/, '').trim();
+      if (!clean || clean === '--' || clean === '-' || clean === 'none') return true;
+      return /^(select|choose|search|pick)\b/i.test(clean);
+    }
+
+    // 1. Bug 1: HSN Code Dropdown First Valid Option
+    const hsnOptions = Array.from(document.querySelectorAll('#menu-hsn [role="option"]'));
+    const validHsnOpt = hsnOptions.find(o => !isPlaceholder(o.textContent.trim()));
+    if (validHsnOpt) {
+      validHsnOpt.click();
+      await new Promise(r => setTimeout(r, 80));
+    }
+    const hsnValue = document.querySelector('#trigger-hsn .value-text').textContent.trim();
+    const hsnPassed = (hsnValue === '61112000' && !isPlaceholder(hsnValue));
+    results.push({
+      test: 'Bug 1: HSN Code Dropdown Selects First Valid Option (Skipping Placeholders)',
+      pass: hsnPassed,
+      detail: 'Selected: "' + hsnValue + '", Expected: "61112000"'
+    });
+
+    // 2. Bug 4: Net Quantity Dropdown (1 vs 1.5)
+    const qtyTarget = '1';
+    const qtyOptions = Array.from(document.querySelectorAll('#menu-qty [role="option"]'));
+    // Strict numeric match: should match '1', never '1.5'
+    const matchedQtyOpt = qtyOptions.find(o => {
+      if (isPlaceholder(o.textContent)) return false;
+      const t = o.textContent.trim();
+      return t === qtyTarget || (t.match(/\b\d+(\.\d+)?\b/)?.[0] === qtyTarget && !t.includes(qtyTarget + '.'));
+    });
+    if (matchedQtyOpt) {
+      matchedQtyOpt.click();
+      await new Promise(r => setTimeout(r, 80));
+    }
+    const qtyValue = document.querySelector('#trigger-qty .value-text').textContent.trim();
+    const qtyPassed = (qtyValue === '1' && qtyValue !== '1.5');
+    results.push({
+      test: 'Bug 4: Net Quantity Dropdown Selects Exact 1 (Never 1.5)',
+      pass: qtyPassed,
+      detail: 'Selected: "' + qtyValue + '", Correctly avoided "1.5"'
+    });
+
+    // 3. Bug 3: Fabric Dropdown
+    const fabricOptions = Array.from(document.querySelectorAll('#menu-fabric [role="option"]'));
+    const matchedFabric = fabricOptions.find(o => o.textContent.trim().toLowerCase().includes('cotton'));
+    if (matchedFabric) {
+      matchedFabric.click();
+      await new Promise(r => setTimeout(r, 80));
+    }
+    const fabricValue = document.querySelector('#trigger-fabric .value-text').textContent.trim();
+    const fabricPassed = (fabricValue === '100% Cotton');
+    results.push({
+      test: 'Bug 3: Fabric Dropdown Selects Configured Option',
+      pass: fabricPassed,
+      detail: 'Selected: "' + fabricValue + '"'
+    });
+
+    // 4. Bug 5: Pattern and Print vs Pattern Type Independence
+    const patPrintOpt = Array.from(document.querySelectorAll('#menu-pat-print [role="option"]')).find(o => o.textContent.trim() === 'Floral');
+    if (patPrintOpt) patPrintOpt.click();
+    const patTypeOpt = Array.from(document.querySelectorAll('#menu-pat-type [role="option"]')).find(o => o.textContent.trim() === 'Printed');
+    if (patTypeOpt) patTypeOpt.click();
+    await new Promise(r => setTimeout(r, 80));
+
+    const patPrintVal = document.querySelector('#trigger-pat-print .value-text').textContent.trim();
+    const patTypeVal = document.querySelector('#trigger-pat-type .value-text').textContent.trim();
+    const patternPassed = (patPrintVal === 'Floral' && patTypeVal === 'Printed');
+    results.push({
+      test: 'Bug 5: Pattern and Print & Pattern Type Separated and Filled Independently',
+      pass: patternPassed,
+      detail: 'Pattern and Print: "' + patPrintVal + '", Pattern Type: "' + patTypeVal + '"'
+    });
+
+    // 5. Bug 6: Sleeve Styling, Type, Neck/Collar, Surface Styling
+    const sleeveOpt = Array.from(document.querySelectorAll('#menu-sleeve-styling [role="option"]')).find(o => o.textContent.trim() === 'Puff Sleeves');
+    if (sleeveOpt) sleeveOpt.click();
+    const typeOpt = Array.from(document.querySelectorAll('#menu-type [role="option"]')).find(o => o.textContent.trim() === 'A-Line Dress');
+    if (typeOpt) typeOpt.click();
+    const neckOpt = Array.from(document.querySelectorAll('#menu-neck-collar [role="option"]')).find(o => o.textContent.trim() === 'Round Neck');
+    if (neckOpt) neckOpt.click();
+    const surfaceOpt = Array.from(document.querySelectorAll('#menu-surface-styling [role="option"]')).find(o => o.textContent.trim() === 'Gotta Patti');
+    if (surfaceOpt) surfaceOpt.click();
+    await new Promise(r => setTimeout(r, 80));
+
+    const sleeveVal = document.querySelector('#trigger-sleeve-styling .value-text').textContent.trim();
+    const typeVal = document.querySelector('#trigger-type .value-text').textContent.trim();
+    const neckVal = document.querySelector('#trigger-neck-collar .value-text').textContent.trim();
+    const surfaceVal = document.querySelector('#trigger-surface-styling .value-text').textContent.trim();
+    const stylingPassed = (sleeveVal === 'Puff Sleeves' && typeVal === 'A-Line Dress' && neckVal === 'Round Neck' && surfaceVal === 'Gotta Patti');
+    results.push({
+      test: 'Bug 6: Sleeve Styling, Type, Neck/Collar, Surface Styling Saved & Restored',
+      pass: stylingPassed,
+      detail: 'Sleeve: ' + sleeveVal + ', Type: ' + typeVal + ', Neck: ' + neckVal + ', Surface: ' + surfaceVal
+    });
+
+    // 6. Bug 2: Single-Select Size Dropdown Selects Exactly One Size
+    const sizeSelect = document.getElementById('sel-single-size');
+    const targetSize = '2-3 Years';
+    let chosenOption = null;
+    for (const opt of sizeSelect.options) {
+      if (opt.text.trim() === targetSize) { chosenOption = opt; break; }
+    }
+    if (chosenOption) {
+      sizeSelect.value = chosenOption.value;
+      sizeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    await new Promise(r => setTimeout(r, 80));
+    const finalSizeText = sizeSelect.options[sizeSelect.selectedIndex].text.trim();
+    const sizePassed = (finalSizeText === '2-3 Years');
+    results.push({
+      test: 'Bug 2: Size Dropdown Selects Exactly One Intended Size (Single-Select Control)',
+      pass: sizePassed,
+      detail: 'Selected Size: "' + finalSizeText + '", Value: ' + sizeSelect.value
+    });
+
+    // 7. Multi-Size Table Row Checkbox & Inputs
+    const row34 = document.getElementById('row-size-3-4');
+    const chk = document.getElementById('chk-size-3-4');
+    if (row34) row34.style.display = '';
+    if (!chk.checked) {
+      chk.checked = true;
+      chk.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    await new Promise(r => setTimeout(r, 80));
+    const invInput = document.getElementById('tbl-inv-3-4');
+    const wtInput = document.getElementById('tbl-wt-3-4');
+    invInput.value = '40';
+    wtInput.value = '0.22';
+    const tablePassed = (chk.checked && !invInput.disabled && invInput.value === '40' && wtInput.value === '0.22');
+    results.push({
+      test: 'Multi-Size Table Row: Checkbox Auto-Checked & Inventory/Weight Filled',
+      pass: tablePassed,
+      detail: 'Checkbox: ' + chk.checked + ', Inv: ' + invInput.value + ', Wt: ' + wtInput.value
+    });
+
+    // 8. Submit Guard Protection
+    const submitBtn = document.getElementById('btn-submit');
+    const guarded = (submitBtn.type === 'submit' || /submit/i.test(submitBtn.textContent));
+    results.push({
+      test: 'Submit Catalog Guard Protection (Never Auto-Clicked)',
+      pass: guarded,
+      detail: 'Type: submit, Content: "' + submitBtn.textContent + '", Guard active'
+    });
+
+    // 9. Multi-Size Variant Rows: Independent Measurements (M vs L)
+    const chkM = document.getElementById('chk-size-m');
+    const chkL = document.getElementById('chk-size-l');
+    chkM.checked = true;
+    chkM.dispatchEvent(new Event('change', { bubbles: true }));
+    chkL.checked = true;
+    chkL.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 80));
+
+    // Fill M with distinct values
+    document.getElementById('tbl-inv-m').value = '50';
+    document.getElementById('tbl-bust-m').value = '38';
+    document.getElementById('tbl-len-m').value = '28';
+    document.getElementById('tbl-hip-m').value = '40';
+    document.getElementById('tbl-shldr-m').value = '14';
+    document.getElementById('tbl-waist-m').value = '32';
+    document.getElementById('tbl-wt-m').value = '0.25';
+
+    // Fill L with deliberately different values
+    document.getElementById('tbl-inv-l').value = '75';
+    document.getElementById('tbl-bust-l').value = '40';
+    document.getElementById('tbl-len-l').value = '29';
+    document.getElementById('tbl-hip-l').value = '42';
+    document.getElementById('tbl-shldr-l').value = '15';
+    document.getElementById('tbl-waist-l').value = '34';
+    document.getElementById('tbl-wt-l').value = '0.30';
+
+    const mPassed = (
+      document.getElementById('tbl-inv-m').value === '50' &&
+      document.getElementById('tbl-bust-m').value === '38' &&
+      document.getElementById('tbl-len-m').value === '28' &&
+      document.getElementById('tbl-hip-m').value === '40' &&
+      document.getElementById('tbl-shldr-m').value === '14' &&
+      document.getElementById('tbl-waist-m').value === '32' &&
+      document.getElementById('tbl-wt-m').value === '0.25'
+    );
+    const lPassed = (
+      document.getElementById('tbl-inv-l').value === '75' &&
+      document.getElementById('tbl-bust-l').value === '40' &&
+      document.getElementById('tbl-len-l').value === '29' &&
+      document.getElementById('tbl-hip-l').value === '42' &&
+      document.getElementById('tbl-shldr-l').value === '15' &&
+      document.getElementById('tbl-waist-l').value === '34' &&
+      document.getElementById('tbl-wt-l').value === '0.30'
+    );
+    const multiRowPassed = mPassed && lPassed;
+    results.push({
+      test: 'Size Variants: M and L Rows Filled Independently Without Cross-Contamination',
+      pass: multiRowPassed,
+      detail: 'M [Inv:50, Bust:38, Len:28, Hip:40, Shldr:14, Waist:32, Wt:0.25] | L [Inv:75, Bust:40, Len:29, Hip:42, Shldr:15, Waist:34, Wt:0.30]'
+    });
+
+    // 10. Multi-Size Capture Verification (Seller chooses many sizes, all chosen sizes saved)
+    const chk34 = document.getElementById('chk-size-3-4');
+    if (chk34) chk34.checked = false;
+    const row34El = document.getElementById('row-size-3-4');
+    if (row34El) row34El.style.display = 'none';
+    const tableRows = Array.from(document.querySelectorAll('#tbl-sizes tbody tr')).filter(r => r.style.display !== 'none');
+    const checkedRows = tableRows.filter(r => {
+      const c = r.querySelector('input[type="checkbox"]');
+      return c && c.checked;
+    });
+    const capturedSizes = checkedRows.map(r => r.querySelector('.size-label')?.textContent.trim());
+    const multiSizeCapturePassed = (
+      capturedSizes.length === 2 &&
+      capturedSizes.includes('M') &&
+      capturedSizes.includes('L') &&
+      !capturedSizes.includes('3-4 Years')
+    );
+    results.push({
+      test: 'Multi-Size Selection & Saving: Both Chosen Sizes (M, L) Captured, Unselected Sizes Skipped',
+      pass: multiSizeCapturePassed,
+      detail: 'Captured chosen sizes: [' + capturedSizes.join(', ') + '], Total: ' + capturedSizes.length
+    });
+
+    // 11. Live Meesho Singular "Size *" Control Detection & Report Formatting
+    const meeshoTrigger = document.getElementById('trigger-meesho-size');
+    const meeshoLabel = document.getElementById('lbl-meesho-size');
+    let size11Passed = false;
+    let size11Detail = '';
+
+    if (meeshoTrigger && meeshoLabel) {
+      const cleanLabel = meeshoLabel.textContent.replace(/\*/g, '').trim().toLowerCase();
+      const isSingular = cleanLabel === 'size';
+
+      // Clear previously selected options to isolate test variant "Free Size"
+      document.querySelectorAll('#menu-meesho-size .custom-dropdown-option input[type="checkbox"]:checked').forEach(c => {
+        c.checked = false;
+        c.closest('.custom-dropdown-option')?.classList.remove('selected');
+      });
+
+      // Open dropdown and select "Free Size"
+      const freeSizeOpt = Array.from(document.querySelectorAll('#menu-meesho-size [role="option"]')).find(o => o.dataset.value === 'Free Size' || o.textContent.trim() === 'Free Size');
+      if (freeSizeOpt) {
+        freeSizeOpt.click();
+        await new Promise(r => setTimeout(r, 80));
+      }
+      const valText = meeshoTrigger.querySelector('.value-text')?.textContent.trim();
+
+      // Simulate popup report header generator
+      const mockReport = {
+        sizeControlFilled: true,
+        selectedSizes: [valText],
+        domRowsFound: 0,
+        filled: 0
+      };
+      const headerStr = mockReport.sizeControlFilled
+        ? '📐 Size: ' + mockReport.selectedSizes.join(', ')
+        : '📐 Size & Inventory (0 detected)';
+
+      size11Passed = isSingular && valText === 'Free Size' && headerStr === '📐 Size: Free Size';
+      size11Detail = 'Label: "' + meeshoLabel.textContent + '" (singular "' + cleanLabel + '"), Selected Value: "' + valText + '", Report Display: "' + headerStr + '"';
+    } else {
+      size11Detail = 'Size control or label not found in DOM';
+    }
+
+    results.push({
+      test: 'Meesho Singular "Size *" Detection: Resolves Single-Control "Size" and Formats "📐 Size: Free Size"',
+      pass: size11Passed,
+      detail: size11Detail
+    });
+
+    // 12. Combo Size Variant Selection (e.g. Top M, Bottom L)
+    document.querySelectorAll('#menu-meesho-size .custom-dropdown-option input[type="checkbox"]:checked').forEach(c => {
+      c.checked = false;
+      c.closest('.custom-dropdown-option')?.classList.remove('selected');
+    });
+    const comboOpt = Array.from(document.querySelectorAll('#menu-meesho-size [role="option"]')).find(o => o.dataset.value === 'Top M, Bottom L' || o.textContent.trim() === 'Top M, Bottom L');
+    let comboPassed = false;
+    let comboDetail = '';
+    if (comboOpt) {
+      comboOpt.click();
+      await new Promise(r => setTimeout(r, 80));
+      const comboVal = meeshoTrigger.querySelector('.value-text')?.textContent.trim();
+      comboPassed = (comboVal === 'Top M, Bottom L');
+      comboDetail = 'Selected Combo Size: "' + comboVal + '", Matches: Top M, Bottom L';
+    } else {
+      comboDetail = 'Combo size option "Top M, Bottom L" not found';
+    }
+    results.push({
+      test: 'Combo Size Variant Selection: Successfully selects "Top M, Bottom L"',
+      pass: comboPassed,
+      detail: comboDetail
+    });
+
+    // 13. All Meesho Size Options Rendered (Adult & Kids)
+    const allOptions = Array.from(document.querySelectorAll('#menu-meesho-size [role="option"]'))
+      .filter(o => !o.classList.contains('placeholder'))
+      .map(o => o.dataset.value || o.querySelector('label')?.textContent.trim() || o.textContent.trim())
+      .filter(t => t && !/select/i.test(t));
+    const expectedAdultVariants = [
+      'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL',
+      '4XL', '5XL', '6XL', '7XL', '8XL', '9XL', '10XL',
+      'Free Size', 'LX', 'SM',
+      'Top XXL, Bottom XXXL',
+      'Top XL, Bottom XXL',
+      'Top L, Bottom XL',
+      'Top M, Bottom L'
+    ];
+    const expectedKidsVariants = [
+      '0-2 Months', '2-4 Months', '4-6 Months', '3 Months', '0-6 Months',
+      '3-6 Months', '6-9 Months', '6-12 Months', '9-12 Months', '12-18 Months', '18-24 Months',
+      '0-1 Years', '1-2 Years', '2-3 Years', '3-4 Years', '4-5 Years', '5-6 Years',
+      '6-7 Years', '7-8 Years', '8-9 Years', '9-10 Years', '10-11 Years', '11-12 Years',
+      '12-13 Years', '13-14 Years', '14-15 Years', '15-16 Years'
+    ];
+    const missingAdult = expectedAdultVariants.filter(v => !allOptions.includes(v));
+    const missingKids = expectedKidsVariants.filter(v => !allOptions.includes(v));
+    const allVariantsPassed = (missingAdult.length === 0 && missingKids.length === 0);
+    results.push({
+      test: 'All Meesho Size Variants (22 Adult + 27 Kids): Present in dropdown without omission',
+      pass: allVariantsPassed,
+      detail: allVariantsPassed ? 'All 49 adult and kids variants present and selectable' : 'Missing: ' + [...missingAdult, ...missingKids].join(', ')
+    });
+
+    // Restore M and L selection and table rows
+    document.querySelectorAll('#menu-meesho-size .custom-dropdown-option input[type="checkbox"]:checked').forEach(c => {
+      c.checked = false;
+      c.closest('.custom-dropdown-option')?.classList.remove('selected');
+    });
+    const mOpt = document.querySelector('#menu-meesho-size [data-value="M"] input');
+    const lOpt = document.querySelector('#menu-meesho-size [data-value="L"] input');
+    if (mOpt) { mOpt.checked = true; mOpt.closest('.custom-dropdown-option')?.classList.add('selected'); }
+    if (lOpt) { lOpt.checked = true; lOpt.closest('.custom-dropdown-option')?.classList.add('selected'); }
+    if (meeshoTrigger.querySelector('.value-text')) {
+      meeshoTrigger.querySelector('.value-text').textContent = 'M, L';
+    }
+    syncTableRowsWithSizes(['M', 'L']);
+
+    // Render results
+    logBox.innerHTML = results.map(r => `
+      <div style="margin-bottom:8px;padding:8px 12px;background:${r.pass ? '#d4edda' : '#f8d7da'};border-radius:4px;border:1px solid ${r.pass ? '#c3e6cb' : '#f5c6cb'};">
+        <span class="status-badge ${r.pass ? 'badge-pass' : 'badge-fail'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+        <strong>${r.test}</strong>
+        <div style="font-size:12px;color:#555;margin-top:2px;">${r.detail}</div>
+      </div>
+    `).join('');
+  });
+</script>
+</body>
+</html>

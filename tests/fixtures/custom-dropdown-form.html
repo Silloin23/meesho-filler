@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mock Meesho Custom Dropdowns and React Div-Grid Fixture</title>
+  <style>
+    .hidden { display: none !important; }
+    .dropdown-menu { border: 1px solid #ccc; background: #fff; position: absolute; z-index: 1000; list-style: none; padding: 4px; margin: 0; }
+    .dropdown-item { padding: 6px 12px; cursor: pointer; }
+    .dropdown-item:hover { background: #eee; }
+  </style>
+</head>
+<body>
+<div class="catalog-page">
+  <h1>Catalog Details — React / Custom Components</h1>
+
+  <!-- Section: General -->
+  <section class="section-general">
+    <h2>Basic Information</h2>
+
+    <!-- GST Custom Dropdown -->
+    <div class="field-container" id="group-gst">
+      <label id="lbl-gst">GST *</label>
+      <div role="combobox" aria-labelledby="lbl-gst" aria-expanded="false" id="trigger-gst" class="select-trigger" tabindex="0">
+        <span class="value-text">12%</span>
+      </div>
+    </div>
+
+    <!-- Net Weight (filled) -->
+    <div class="field-container">
+      <label for="input-netWeight">Net Weight (grams)</label>
+      <input type="number" id="input-netWeight" value="200" />
+    </div>
+
+    <!-- HSN Code (empty) -->
+    <div class="field-container">
+      <label for="input-hsn">HSN Code</label>
+      <input type="text" id="input-hsn" placeholder="e.g. 6109" value="" />
+    </div>
+
+    <!-- Net Quantity -->
+    <div class="field-container">
+      <label for="input-netQty">Net Quantity (N)</label>
+      <input type="number" id="input-netQty" value="" />
+    </div>
+  </section>
+
+  <!-- Section: Specifications with Custom Dropdowns -->
+  <section class="section-specs">
+    <h2>Garment Specifications</h2>
+
+    <!-- Length (Custom Dropdown) -->
+    <div class="field-container" id="group-length">
+      <div class="label-wrapper"><span class="field-label">Length</span></div>
+      <div role="combobox" aria-label="Length" id="trigger-length" class="MuiSelect-root" tabindex="0">
+        <span class="MuiSelect-value">Select</span>
+      </div>
+      <ul id="menu-length" role="listbox" class="dropdown-menu hidden">
+        <li role="option" class="dropdown-item">Ankle Length</li>
+        <li role="option" class="dropdown-item">Knee Length</li>
+        <li role="option" class="dropdown-item">Regular</li>
+        <li role="option" class="dropdown-item">Short</li>
+      </ul>
+    </div>
+
+    <!-- Pattern (Custom Dropdown) -->
+    <div class="field-container" id="group-pattern">
+      <div class="label-wrapper"><span class="field-label">Print or Pattern Type *</span></div>
+      <div role="combobox" aria-label="Pattern" id="trigger-pattern" class="select-box" tabindex="0">
+        <span class="selected-text">Select Pattern</span>
+      </div>
+      <div id="menu-pattern" class="options-container hidden" role="listbox">
+        <div role="option" class="option-item">Solid</div>
+        <div role="option" class="option-item">Printed</div>
+        <div role="option" class="option-item">Striped</div>
+        <div role="option" class="option-item">Floral</div>
+      </div>
+    </div>
+
+    <!-- Neck (Custom Dropdown) -->
+    <div class="field-container" id="group-neck">
+      <label for="trigger-neck">Neck Type</label>
+      <div role="combobox" id="trigger-neck" class="dropdown-trigger" tabindex="0">
+        <span class="current-val">Select</span>
+      </div>
+      <ul id="menu-neck" role="listbox" class="MuiMenu-list hidden">
+        <li role="option" class="MuiMenuItem-root">Round Neck</li>
+        <li role="option" class="MuiMenuItem-root">V-Neck</li>
+        <li role="option" class="MuiMenuItem-root">Collar</li>
+        <li role="option" class="MuiMenuItem-root">Boat Neck</li>
+      </ul>
+    </div>
+
+    <!-- Sleeve Length (Custom Dropdown) -->
+    <div class="field-container" id="group-sleeve">
+      <label id="lbl-sleeve">Sleeve Length *</label>
+      <div role="combobox" aria-labelledby="lbl-sleeve" id="trigger-sleeve" class="select-menu" tabindex="0">
+        <span>Select</span>
+      </div>
+      <ul id="menu-sleeve" role="listbox" class="dropdown-menu hidden">
+        <li role="option" class="dropdown-item">Short Sleeves</li>
+        <li role="option" class="dropdown-item">Long Sleeves</li>
+        <li role="option" class="dropdown-item">Three-Quarter Sleeves</li>
+        <li role="option" class="dropdown-item">Sleeveless</li>
+      </ul>
+    </div>
+
+    <!-- Fit/Shape (Custom Dropdown) -->
+    <div class="field-container" id="group-fitShape">
+      <label id="lbl-fitShape">Fit / Shape</label>
+      <div role="combobox" aria-labelledby="lbl-fitShape" id="trigger-fitShape" class="select-menu" tabindex="0">
+        <span>Select Fit</span>
+      </div>
+      <ul id="menu-fitShape" role="listbox" class="dropdown-menu hidden">
+        <li role="option" class="dropdown-item">Regular Fit</li>
+        <li role="option" class="dropdown-item">Slim Fit</li>
+        <li role="option" class="dropdown-item">Relaxed Fit</li>
+        <li role="option" class="dropdown-item">Oversized</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Section: Manufacturer Details (with duplicate labels test) -->
+  <section class="section-mfg">
+    <h2>Manufacturer & Packer Details</h2>
+
+    <!-- Registered Office Address (different control) -->
+    <div class="field-container">
+      <label for="input-reg-addr">Registered Office Address</label>
+      <input type="text" id="input-reg-addr" placeholder="Office address" />
+    </div>
+
+    <!-- Actual Manufacturer Address (Textarea) -->
+    <div class="field-container">
+      <label for="textarea-mfg-addr">Manufacturer or Importer Address *</label>
+      <textarea id="textarea-mfg-addr" rows="3" placeholder="Factory address"></textarea>
+    </div>
+
+    <!-- Manufacturer Pincode -->
+    <div class="field-container">
+      <label for="input-mfg-pin">Manufacturer Pin Code</label>
+      <input type="text" id="input-mfg-pin" placeholder="560001" />
+    </div>
+  </section>
+
+  <!-- Section: Div-based Size Grid (MUI / React layout) -->
+  <section class="section-sizes">
+    <h2>Size, Inventory & Weight</h2>
+
+    <div class="grid-table" role="grid" id="sizeGrid">
+      <!-- Header row -->
+      <div role="row" class="grid-header">
+        <div role="columnheader">Size</div>
+        <div role="columnheader">Inventory</div>
+        <div role="columnheader">Kids Weight (In Kgs) (KILOGRAM)</div>
+      </div>
+
+      <!-- Data rows -->
+      <div role="row" class="grid-row" id="row-2-3y">
+        <div role="cell" class="cell-label">2-3 Years</div>
+        <div role="cell"><input type="number" aria-label="Inventory" placeholder="0" value="" /></div>
+        <div role="cell"><input type="number" aria-label="Kids Weight (In Kgs)" placeholder="0.0" value="" /></div>
+      </div>
+
+      <div role="row" class="grid-row" id="row-3-4y">
+        <div role="cell" class="cell-label">3-4 Years</div>
+        <div role="cell"><input type="number" aria-label="Inventory" placeholder="0" value="" /></div>
+        <div role="cell"><input type="number" aria-label="Kids Weight (In Kgs)" placeholder="0.0" value="" /></div>
+      </div>
+
+      <div role="row" class="grid-row" id="row-4-5y">
+        <div role="cell" class="cell-label">4-5 Years</div>
+        <div role="cell"><input type="number" aria-label="Inventory" placeholder="0" value="" /></div>
+        <div role="cell"><input type="number" aria-label="Kids Weight (In Kgs)" placeholder="0.0" value="" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Submission area: must NEVER be clicked by extension -->
+  <div class="form-actions">
+    <button type="submit" id="btn-submit-catalog" class="btn btn-primary">Submit Catalog</button>
+    <button type="button" id="btn-save-draft-meesho" class="btn btn-secondary">Save as Draft</button>
+  </div>
+</div>
+
+<script>
+  // Simple dropdown toggle helper for browser testing
+  function setupDropdown(triggerId, menuId) {
+    const trigger = document.getElementById(triggerId);
+    const menu = document.getElementById(menuId);
+    if (!trigger || !menu) return;
+
+    trigger.addEventListener('click', () => {
+      menu.classList.toggle('hidden');
+    });
+
+    menu.querySelectorAll('[role="option"], li, div').forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const text = item.textContent.trim();
+        const display = trigger.querySelector('span') || trigger;
+        display.textContent = text;
+        menu.classList.add('hidden');
+      });
+    });
+  }
+
+  setupDropdown('trigger-length', 'menu-length');
+  setupDropdown('trigger-pattern', 'menu-pattern');
+  setupDropdown('trigger-neck', 'menu-neck');
+  setupDropdown('trigger-sleeve', 'menu-sleeve');
+  setupDropdown('trigger-fitShape', 'menu-fitShape');
+</script>
+</body>
+</html>

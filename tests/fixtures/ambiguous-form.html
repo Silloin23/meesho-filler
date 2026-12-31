@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Ambiguous Form Fixture</title></head>
+<body>
+<!-- This fixture tests ambiguity detection: two HSN Code fields -->
+<form>
+  <div>
+    <label for="hsn1">HSN Code</label>
+    <input type="text" id="hsn1" name="hsn1" />
+  </div>
+  <div>
+    <label for="hsn2">HSN Code</label>
+    <input type="text" id="hsn2" name="hsn2" />
+  </div>
+  <div>
+    <label for="gst">GST</label>
+    <select id="gst">
+      <option value="5">5%</option>
+      <option value="12">12%</option>
+    </select>
+  </div>
+</form>
+</body>
+</html>

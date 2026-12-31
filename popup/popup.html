@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meesho Catalog Auto-Fill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+<!-- ── Header ────────────────────────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-brand">
+    <img src="../icons/icon48.png" alt="Logo" class="header-logo" />
+    <div>
+      <h1 class="header-title">Meesho Auto-Fill</h1>
+      <p class="header-sub">Catalog Template Manager</p>
+    </div>
+  </div>
+  <div id="statusBadge" class="status-badge status-idle">Ready</div>
+</header>
+
+<!-- ── Page Status Banner ─────────────────────────────────────────────────── -->
+<div id="pageBanner" class="page-banner hidden">
+  <span id="pageBannerText">Detecting page…</span>
+</div>
+
+<!-- ── Tabs ──────────────────────────────────────────────────────────────── -->
+<div class="tab-bar">
+  <button id="tabAutofill" class="tab-btn active" data-tab="autofill">Auto Fill</button>
+  <button id="tabTemplates" class="tab-btn" data-tab="templates">Templates</button>
+  <button id="tabExport" class="tab-btn" data-tab="export">Export / Import</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- TAB: AUTO FILL                                                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div id="tabContentAutofill" class="tab-content">
+
+  <!-- Draft status -->
+  <div id="draftStatus" class="info-box info-blue hidden">
+    <span class="icon">📝</span>
+    <span id="draftStatusText">Watching for field changes…</span>
+  </div>
+
+  <!-- Template selector -->
+  <section class="section">
+    <label class="section-label" for="templateSelect">Select Template</label>
+    <div class="select-wrap">
+      <select id="templateSelect" class="select">
+        <option value="">— Choose a template —</option>
+      </select>
+    </div>
+    <p id="noTemplatesHint" class="hint hidden">No templates yet. Fill a form and click "Save Current Catalog".</p>
+  </section>
+
+  <!-- Template preview -->
+  <div id="templatePreview" class="preview-card hidden">
+    <div class="preview-header">
+      <span id="previewName" class="preview-title"></span>
+      <span id="previewDate" class="preview-date"></span>
+    </div>
+    <div id="previewFields" class="preview-fields"></div>
+    <div id="previewSizes" class="preview-sizes hidden"></div>
+  </div>
+
+  <!-- Catalog selector -->
+  <section id="catalogSection" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <label class="section-label" for="catalogSelect" style="margin-bottom:0;">Catalog / Product</label>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="catalogCountBadge" class="catalog-count-badge">1 Detected</span>
+        <button id="btnRescanCatalogs" type="button" class="btn-rescan" title="Rescan page for catalogs/products">🔄 Rescan</button>
+      </div>
+    </div>
+    <div class="select-wrap">
+      <select id="catalogSelect" class="select">
+        <option value="all">⚡ All Catalogs / Products</option>
+      </select>
+    </div>
+    <p id="catalogHint" class="hint">Select a specific product or choose "All" for bulk autofill.</p>
+  </section>
+
+  <!-- Save current catalog -->
+  <section class="section">
+    <button id="btnSaveCatalog" class="btn btn-secondary w-full">
+      <span class="btn-icon">💾</span> <span id="btnSaveCatalogText">Save Current Catalog</span>
+    </button>
+  </section>
+
+  <!-- Overwrite toggle -->
+  <div class="overwrite-row">
+    <label class="toggle-label" for="chkOverwrite">
+      <input type="checkbox" id="chkOverwrite" />
+      Overwrite existing field values
+    </label>
+  </div>
+
+  <!-- Autofill button -->
+  <section class="section">
+    <button id="btnAutofill" class="btn btn-primary w-full" disabled>
+      <span class="btn-icon">⚡</span> <span id="btnAutofillText">Auto Fill Catalog</span>
+    </button>
+  </section>
+
+  <!-- Fill report -->
+  <div id="fillReport" class="fill-report hidden">
+    <div class="report-title">Fill Report</div>
+    <div id="reportContent"></div>
+  </div>
+
+  <!-- Warnings -->
+  <div id="warningsBox" class="info-box info-warn hidden">
+    <span class="icon">⚠️</span>
+    <ul id="warningsList" class="warn-list"></ul>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- TAB: TEMPLATES                                                            -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div id="tabContentTemplates" class="tab-content hidden">
+
+  <div class="search-bar">
+    <input type="search" id="templateSearch" class="search-input" placeholder="Search templates…" />
+  </div>
+
+  <div id="templateList" class="template-list">
+    <p class="empty-hint">No templates saved.</p>
+  </div>
+
+  <!-- Edit / detail panel -->
+  <div id="editPanel" class="edit-panel hidden">
+    <div class="edit-panel-header">
+      <span id="editPanelTitle" class="edit-title">Edit Template</span>
+      <button id="btnCloseEdit" class="icon-btn" title="Close">✕</button>
+    </div>
+
+    <div class="edit-body">
+      <label class="field-label">Template Name</label>
+      <input type="text" id="editName" class="text-input" maxlength="80" />
+
+      <label class="field-label">Category Label</label>
+      <input type="text" id="editCategory" class="text-input" maxlength="80" />
+
+      <div class="fields-grid" id="editFieldsGrid"></div>
+
+      <div class="size-editor" id="editSizeEditor">
+        <div class="size-editor-header">
+          <span class="field-label">Size Rows</span>
+          <button id="btnAddSize" class="btn btn-xs btn-outline">+ Add Row</button>
+        </div>
+        <div class="quick-size-pills" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+          <span style="font-size:11px;color:#6b7280;width:100%;">Quick Add Size:</span>
+          <button type="button" class="btn-quick-size" data-size="Free Size" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">Free Size</button>
+          <button type="button" class="btn-quick-size" data-size="S" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">S</button>
+          <button type="button" class="btn-quick-size" data-size="M" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">M</button>
+          <button type="button" class="btn-quick-size" data-size="L" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">L</button>
+          <button type="button" class="btn-quick-size" data-size="XL" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">XL</button>
+          <button type="button" class="btn-quick-size" data-size="XXL" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">XXL</button>
+          <button type="button" class="btn-quick-size" data-size="XXXL" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">3XL</button>
+          <button type="button" class="btn-quick-size" data-size="4XL" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">4XL</button>
+          <button type="button" class="btn-quick-size" data-size="5XL" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">5XL</button>
+          <button type="button" class="btn-quick-size" data-size="Top M, Bottom L" style="padding:2px 8px;font-size:11px;border:1px solid #d1d5db;border-radius:12px;background:#f9fafb;cursor:pointer;">Top M, Bottom L</button>
+          <button type="button" class="btn-quick-size" data-size="0-6 Months" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">0-6 M</button>
+          <button type="button" class="btn-quick-size" data-size="6-12 Months" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">6-12 M</button>
+          <button type="button" class="btn-quick-size" data-size="0-1 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">0-1 Y</button>
+          <button type="button" class="btn-quick-size" data-size="1-2 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">1-2 Y</button>
+          <button type="button" class="btn-quick-size" data-size="2-3 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">2-3 Y</button>
+          <button type="button" class="btn-quick-size" data-size="3-4 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">3-4 Y</button>
+          <button type="button" class="btn-quick-size" data-size="4-5 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">4-5 Y</button>
+          <button type="button" class="btn-quick-size" data-size="5-6 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">5-6 Y</button>
+          <button type="button" class="btn-quick-size" data-size="6-7 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">6-7 Y</button>
+          <button type="button" class="btn-quick-size" data-size="7-8 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">7-8 Y</button>
+          <button type="button" class="btn-quick-size" data-size="8-9 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">8-9 Y</button>
+          <button type="button" class="btn-quick-size" data-size="9-10 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">9-10 Y</button>
+          <button type="button" class="btn-quick-size" data-size="10-11 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">10-11 Y</button>
+          <button type="button" class="btn-quick-size" data-size="11-12 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">11-12 Y</button>
+          <button type="button" class="btn-quick-size" data-size="12-13 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">12-13 Y</button>
+          <button type="button" class="btn-quick-size" data-size="13-14 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">13-14 Y</button>
+          <button type="button" class="btn-quick-size" data-size="14-15 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">14-15 Y</button>
+          <button type="button" class="btn-quick-size" data-size="15-16 Years" style="padding:2px 8px;font-size:11px;border:1px solid #c7d2fe;border-radius:12px;background:#eef2ff;color:#3730a3;cursor:pointer;">15-16 Y</button>
+          <button type="button" id="btnAddAllKidsYears" style="padding:2px 8px;font-size:11px;border:1px solid #6366f1;border-radius:12px;background:#e0e7ff;color:#312e81;cursor:pointer;font-weight:600;">+ All Kids (0-16 Y)</button>
+        </div>
+        <datalist id="meeshoSizeSuggestions">
+          <!-- Standard Adult Sizes -->
+          <option value="XXS"></option>
+          <option value="XS"></option>
+          <option value="S"></option>
+          <option value="M"></option>
+          <option value="L"></option>
+          <option value="XL"></option>
+          <option value="XXL"></option>
+          <option value="XXXL"></option>
+          <option value="4XL"></option>
+          <option value="5XL"></option>
+          <option value="6XL"></option>
+          <option value="7XL"></option>
+          <option value="8XL"></option>
+          <option value="9XL"></option>
+          <option value="10XL"></option>
+          <option value="Free Size"></option>
+          <option value="LX"></option>
+          <option value="SM"></option>
+          <option value="Top XXL, Bottom XXXL"></option>
+          <option value="Top XL, Bottom XXL"></option>
+          <option value="Top L, Bottom XL"></option>
+          <option value="Top M, Bottom L"></option>
+          <!-- Infant / Baby Month Sizes -->
+          <option value="0-2 Months"></option>
+          <option value="2-4 Months"></option>
+          <option value="4-6 Months"></option>
+          <option value="3 Months"></option>
+          <option value="0-3 Months"></option>
+          <option value="0-6 Months"></option>
+          <option value="3-6 Months"></option>
+          <option value="6-9 Months"></option>
+          <option value="6-12 Months"></option>
+          <option value="9-12 Months"></option>
+          <option value="12-18 Months"></option>
+          <option value="18-24 Months"></option>
+          <!-- Kids Year Sizes -->
+          <option value="0-1 Years"></option>
+          <option value="1-2 Years"></option>
+          <option value="2-3 Years"></option>
+          <option value="3-4 Years"></option>
+          <option value="4-5 Years"></option>
+          <option value="5-6 Years"></option>
+          <option value="6-7 Years"></option>
+          <option value="7-8 Years"></option>
+          <option value="8-9 Years"></option>
+          <option value="9-10 Years"></option>
+          <option value="10-11 Years"></option>
+          <option value="11-12 Years"></option>
+          <option value="12-13 Years"></option>
+          <option value="13-14 Years"></option>
+          <option value="14-15 Years"></option>
+          <option value="15-16 Years"></option>
+        </datalist>
+        <div id="sizeRowsContainer"></div>
+      </div>
+    </div>
+
+    <div class="edit-actions">
+      <button id="btnSaveEdit" class="btn btn-primary">Save</button>
+      <button id="btnCancelEdit" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- TAB: EXPORT / IMPORT                                                      -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div id="tabContentExport" class="tab-content hidden">
+
+  <section class="section">
+    <p class="section-desc">Export all saved templates as a JSON file you can back up or share.</p>
+    <button id="btnExport" class="btn btn-secondary w-full">
+      <span class="btn-icon">📤</span> Export Templates
+    </button>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="section">
+    <p class="section-desc">Import templates from a previously exported JSON file.</p>
+    <label class="btn btn-outline w-full" for="importFileInput">
+      <span class="btn-icon">📥</span> Choose JSON File
+    </label>
+    <input type="file" id="importFileInput" accept=".json" class="hidden-file-input" />
+    <div id="importPreview" class="import-preview hidden"></div>
+    <label class="toggle-label" for="chkOverwriteImport">
+      <input type="checkbox" id="chkOverwriteImport" />
+      Replace all existing templates (overwrite)
+    </label>
+    <button id="btnImport" class="btn btn-primary w-full mt-8" disabled>
+      <span class="btn-icon">✅</span> Import Templates
+    </button>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="section">
+    <p class="section-desc danger-desc">Clear all locally stored drafts (does not delete saved templates).</p>
+    <button id="btnClearDraft" class="btn btn-danger w-full">
+      <span class="btn-icon">🗑️</span> Clear Draft
+    </button>
+  </section>
+
+</div>
+
+<!-- ── Save Modal ─────────────────────────────────────────────────────────── -->
+<div id="saveModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title">Save Catalog as Template</h2>
+    <div id="modalCatalogSelectorRow" class="modal-field hidden">
+      <label class="field-label" for="modalCatalogSelect">Source Catalog</label>
+      <div class="select-wrap">
+        <select id="modalCatalogSelect" class="select"></select>
+      </div>
+    </div>
+    <div id="capturePreview" class="capture-preview"></div>
+    <div class="modal-field">
+      <label class="field-label" for="modalTemplateName">Template Name</label>
+      <input type="text" id="modalTemplateName" class="text-input" placeholder="e.g. Kids T-Shirt" maxlength="80" />
+      <span id="modalNameError" class="field-error hidden"></span>
+    </div>
+    <div id="modalSaveAllRow" class="modal-field hidden" style="margin-top: 6px;">
+      <label class="toggle-label" for="chkSaveAllCatalogs" style="font-size:12px;">
+        <input type="checkbox" id="chkSaveAllCatalogs" />
+        Save all detected catalogs as separate templates
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button id="btnModalSave" class="btn btn-primary">Save Template</button>
+      <button id="btnModalCancel" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Modal ──────────────────────────────────────────────────────── -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h2 class="modal-title" id="confirmTitle">Confirm</h2>
+    <p class="modal-body" id="confirmBody"></p>
+    <div class="modal-actions">
+      <button id="btnConfirmYes" class="btn btn-danger">Confirm</button>
+      <button id="btnConfirmNo" class="btn btn-ghost">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

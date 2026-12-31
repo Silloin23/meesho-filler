@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meesho Auto-Fill – Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Meesho Catalog Auto-Fill</h1>
+      <p class="subtitle">Extension Settings</p>
+    </header>
+
+    <section class="card">
+      <h2>Storage</h2>
+      <p>Manage all saved templates and drafts stored locally in your browser.</p>
+      <button id="btnExportAll" class="btn btn-secondary">Export All Templates</button>
+      <button id="btnClearAll" class="btn btn-danger">Delete All Templates & Drafts</button>
+    </section>
+
+    <section class="card">
+      <h2>Privacy</h2>
+      <ul>
+        <li>All data is stored locally in your browser using <code>chrome.storage.local</code>.</li>
+        <li>No data is sent to any external server.</li>
+        <li>No Meesho account credentials or session cookies are ever read.</li>
+        <li>Only supported catalog fields are monitored – nothing else on the page.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Version</h2>
+      <p id="versionInfo">Extension version: 1.0.0</p>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

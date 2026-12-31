@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Mock Meesho Catalog Form</title></head>
+<body>
+<div class="catalog-container">
+  <h1>Add Catalog</h1>
+  <form id="catalogForm">
+    <div class="field-group">
+      <label for="gst">GST</label>
+      <select id="gst" name="gst">
+        <option value="">Select GST</option>
+        <option value="0">0%</option>
+        <option value="5">5%</option>
+        <option value="12">12%</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="netWeight">Net Weight</label>
+      <input type="number" id="netWeight" name="netWeight" placeholder="Enter weight in grams" />
+    </div>
+
+    <div class="field-group">
+      <label for="hsnCode">HSN Code</label>
+      <input type="text" id="hsnCode" name="hsnCode" placeholder="e.g. 6109" />
+    </div>
+
+    <div class="field-group">
+      <label for="netQuantity">Net Quantity (N)</label>
+      <input type="number" id="netQuantity" name="netQuantity" placeholder="1" />
+    </div>
+
+    <div class="field-group">
+      <label for="genericName">Generic Name</label>
+      <input type="text" id="genericName" name="genericName" placeholder="e.g. T-Shirt" />
+    </div>
+
+    <div class="field-group">
+      <label for="countryOfOrigin">Country of Origin</label>
+      <select id="countryOfOrigin" name="countryOfOrigin">
+        <option value="">Select</option>
+        <option value="India">India</option>
+        <option value="China">China</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="manufacturerAddress">Manufacturer Address</label>
+      <textarea id="manufacturerAddress" name="manufacturerAddress" rows="3"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label for="manufacturerPincode">Manufacturer Pincode</label>
+      <input type="text" id="manufacturerPincode" name="manufacturerPincode" placeholder="6-digit pincode" />
+    </div>
+
+    <div class="field-group">
+      <label for="length">Length</label>
+      <select id="length" name="length">
+        <option value="">Select</option>
+        <option value="Short">Short</option>
+        <option value="Regular">Regular</option>
+        <option value="Long">Long</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="pattern">Pattern</label>
+      <select id="pattern" name="pattern">
+        <option value="">Select</option>
+        <option value="Solid">Solid</option>
+        <option value="Printed">Printed</option>
+        <option value="Striped">Striped</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="neck">Neck</label>
+      <select id="neck" name="neck">
+        <option value="">Select</option>
+        <option value="Round Neck">Round Neck</option>
+        <option value="V-Neck">V-Neck</option>
+        <option value="Polo Neck">Polo Neck</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="fitShape">Fit/Shape</label>
+      <select id="fitShape" name="fitShape">
+        <option value="">Select</option>
+        <option value="Regular Fit">Regular Fit</option>
+        <option value="Slim Fit">Slim Fit</option>
+        <option value="Loose Fit">Loose Fit</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="sleeveLength">Sleeve Length</label>
+      <select id="sleeveLength" name="sleeveLength">
+        <option value="">Select</option>
+        <option value="Short Sleeve">Short Sleeve</option>
+        <option value="Full Sleeve">Full Sleeve</option>
+        <option value="Sleeveless">Sleeveless</option>
+      </select>
+    </div>
+  </form>
+
+  <!-- Size table -->
+  <h2>Size & Inventory</h2>
+  <table id="sizeTable">
+    <thead>
+      <tr><th>Size</th><th>Inventory</th><th>Kids Weight (In Kgs) (KILOGRAM)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2-3 Years</td>
+        <td><input type="number" aria-label="Inventory" placeholder="0" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs) (KILOGRAM)" placeholder="0.00" step="0.01" /></td>
+      </tr>
+      <tr>
+        <td>3-4 Years</td>
+        <td><input type="number" aria-label="Inventory" placeholder="0" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs) (KILOGRAM)" placeholder="0.00" step="0.01" /></td>
+      </tr>
+      <tr>
+        <td>4-5 Years</td>
+        <td><input type="number" aria-label="Inventory" placeholder="0" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs) (KILOGRAM)" placeholder="0.00" step="0.01" /></td>
+      </tr>
+      <tr>
+        <td>5-6 Years</td>
+        <td><input type="number" aria-label="Inventory" placeholder="0" /></td>
+        <td><input type="number" aria-label="Kids Weight (In Kgs) (KILOGRAM)" placeholder="0.00" step="0.01" /></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
